@@ -15,7 +15,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from enum import StrEnum
 from typing import Any
 
 import yaml
@@ -127,21 +128,97 @@ def trust_tier(frontmatter: dict[str, Any]) -> str:
     return "machine-confirmed"
 
 
+class StalenessState(StrEnum):
+    """The four outcomes of evaluating `stale_after` (OKF v0.2 §5.5)."""
+
+    STALE = "stale"
+    FRESH = "fresh"
+    UNDECIDABLE = "undecidable"
+    NOT_DECLARED = "not_declared"
+
+
+@dataclass(frozen=True)
+class Staleness:
+    """The result of evaluating `stale_after` (OKF v0.2 §5.5).
+
+    `state` is one of:
+
+    - `stale`: `stale_after` names an instant and `now >= stale_after`.
+    - `fresh`: `stale_after` names an instant and `now < stale_after`.
+    - `undecidable`: `stale_after` is present but does not name an instant
+      (null, empty, date-only, offset-less, or not parseable), so staleness
+      cannot be decided from the bundle.
+    - `not_declared`: the `stale_after` key is missing; §5.5 makes it
+      optional, so no date-based staleness gate was declared.
+
+    `reason` says why, in a few words, so a consumer can surface it.
+    """
+
+    state: StalenessState
+    reason: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.state, StalenessState):
+            # Coerce a plain string; anything else (or an unknown string)
+            # raises ValueError from the enum.
+            object.__setattr__(self, "state", StalenessState(self.state))
+
+    @property
+    def decidable(self) -> bool:
+        return self.state != StalenessState.UNDECIDABLE
+
+
+def staleness(frontmatter: dict[str, Any], now: datetime | None = None) -> Staleness:
+    """Evaluate `stale_after` (OKF v0.2 §5.5) without collapsing the cases.
+
+    §5 requires every timestamp to be an ISO 8601 datetime with an explicit
+    UTC offset. Parsing is `datetime.fromisoformat` (with the extensions it
+    accepts), after the same `T` check `is_stale()` has always applied. A
+    value that does not name an instant is reported as `undecidable` rather
+    than as fresh, so a consumer applying §10.5's gate can tell "no expiry
+    declared" (`not_declared`) from "an expiry was declared that I could not
+    read" and surface the latter instead of silently passing it. A date-only
+    `2026-12-31` is a different instant in every timezone, so it is not
+    guessed at.
+    """
+    if "stale_after" not in frontmatter:
+        return Staleness(StalenessState.NOT_DECLARED, "stale_after not declared")
+    value = frontmatter["stale_after"]
+    if value is None:
+        return Staleness(StalenessState.UNDECIDABLE, "stale_after is null")
+    raw = str(value)
+    if raw == "":
+        return Staleness(StalenessState.UNDECIDABLE, "stale_after is empty")
+    unparseable = "stale_after is not parseable as a datetime (datetime.fromisoformat)"
+    if "T" not in raw:
+        try:
+            date.fromisoformat(raw)
+        except ValueError:
+            return Staleness(
+                StalenessState.UNDECIDABLE,
+                "stale_after has no 'T' separator and is not a date-only value",
+            )
+        return Staleness(StalenessState.UNDECIDABLE, "stale_after is date-only; names no instant")
+    try:
+        stale_after = datetime.fromisoformat(raw)
+    except ValueError:
+        return Staleness(StalenessState.UNDECIDABLE, unparseable)
+    if stale_after.tzinfo is None:
+        return Staleness(StalenessState.UNDECIDABLE, "stale_after has no UTC offset")
+    if (now or datetime.now(timezone.utc)) >= stale_after:
+        return Staleness(StalenessState.STALE, "now >= stale_after")
+    return Staleness(StalenessState.FRESH, "now < stale_after")
+
+
 def is_stale(frontmatter: dict[str, Any], now: datetime | None = None) -> bool:
     """Whether a concept is stale per `stale_after` (OKF v0.2 §5.5).
 
     A concept is stale when `now >= stale_after`. Returns False when
-    `stale_after` is absent, or is not an ISO 8601 datetime with an explicit
-    UTC offset: a date-only `2026-12-31` names a different instant in every
-    timezone, so it is ignored rather than guessed at.
+    `stale_after` is not declared, falsey, or undecidable; see `staleness()`
+    for the form that keeps those cases apart.
     """
-    raw = str(frontmatter.get("stale_after") or "")
-    if "T" not in raw:
+    if not frontmatter.get("stale_after"):
+        # Legacy guard: ad30107 stringified `frontmatter.get("stale_after") or ""`,
+        # so any falsey value was never stale, whatever its `__str__` says.
         return False
-    try:
-        stale_after = datetime.fromisoformat(raw)
-    except ValueError:
-        return False
-    if stale_after.tzinfo is None:
-        return False
-    return (now or datetime.now(timezone.utc)) >= stale_after
+    return staleness(frontmatter, now).state is StalenessState.STALE
