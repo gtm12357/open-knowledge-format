@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: Late-arriving correction fixture
 description: Three immutable policy assertions. The third corrects when the second began to apply.
-license: CC-BY-4.0
+license: Apache-2.0
 ---
 
 # Policies

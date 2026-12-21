@@ -2,7 +2,7 @@
 
 **Author:** Gennaro T. Maida, MS ([ORCID 0009-0000-3065-2550](https://orcid.org/0009-0000-3065-2550)), individual contributor
 **Date:** 2026-12-21 · **Targets:** [OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) · **Status:** proposal fixture, not a spec change
-**Lineage:** bi-temporal extension drafted 2026-09-04; re-baselined 2026-10-03; staleness fix [388fcfc](https://github.com/gtm12357/open-knowledge-format/commit/388fcfcc21f6afd96a498c5093b351ff451a81b6) (2026-10-08)
+**Prior work:** comments on the previous repository, [#24](https://github.com/GoogleCloudPlatform/open-knowledge-format/issues/24#issuecomment-6067016028) and [#28](https://github.com/GoogleCloudPlatform/open-knowledge-format/issues/28#issuecomment-6067019969) (2026-10-08); on the same day, on this fork, [388fcfc](https://github.com/gtm12357/open-knowledge-format/commit/388fcfcc21f6afd96a498c5093b351ff451a81b6) implemented the rule v0.3 §5.5 now sets: an unparseable `stale_after` is never treated as fresh.
 
 ## The gap
 
@@ -65,4 +65,4 @@ python resolve.py bundle 2026-02-20 2026-04-03T00:00:00Z   # return-window-c
 
 The field names here are placeholders under an `x-` prefix, so the behavior can be tested before anyone commits to syntax.
 
-**Licence:** this proposal folder is CC BY 4.0. Fixture text is synthetic.
+**Licence:** Apache-2.0, the same as the OKF repository, so the fixture can be adopted as is. Fixture text is synthetic.
