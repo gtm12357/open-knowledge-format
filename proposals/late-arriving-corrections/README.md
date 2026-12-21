@@ -28,7 +28,7 @@ Both answers are correct. Rewriting B's start date in place makes today's answer
 ## What this fixture does
 
 - **`bundle/`:** a conforming OKF v0.3 bundle. Each concept carries an `x-denovo-assertion` mapping with `valid_from`, optional `valid_until`, an immutable `recorded_at`, `supersedes` and `corrects`. v0.3 §4.1 reserves `x-` keys for exactly this kind of extension, so a plain v0.3 consumer reads three ordinary concepts.
-- **`resolve.py`:** about 100 lines of Python (PyYAML only) that answer `(valid_at, known_at)`:
+- **`resolve.py`:** about 150 lines of Python (PyYAML only) that answer `(valid_at, known_at)`:
   1. keep the assertions recorded by `known_at`;
   2. drop the ones a kept assertion corrects;
   3. end each assertion's applicability where a kept assertion supersedes it;
