@@ -1,5 +1,21 @@
 # Open Knowledge Format (OKF)
 
+> [!NOTE]
+> **About this fork (gtm12357).** Upstream development has moved. Google deprecated
+> `GoogleCloudPlatform/open-knowledge-format` on 2026-11-18; the current spec (v0.3) lives at
+> [open-knowledge-format/open-knowledge-format](https://github.com/open-knowledge-format/open-knowledge-format).
+> This `main` branch is a snapshot of the v0.2 repository.
+>
+> **My contribution:** branch
+> [`okf-24-undecidable-staleness`](https://github.com/gtm12357/open-knowledge-format/tree/okf-24-undecidable-staleness)
+> ([commit 388fcfc](https://github.com/gtm12357/open-knowledge-format/commit/388fcfcc21f6afd96a498c5093b351ff451a81b6),
+> 2026-10-08) adds `staleness()` to the reference agent. It reports an unreadable `stale_after` as undecidable
+> instead of silently treating it as fresh. OKF v0.3 §5.5 now sets the same rule: a consumer must not treat a
+> `stale_after` it cannot parse as fresh. Discussion:
+> [#24](https://github.com/GoogleCloudPlatform/open-knowledge-format/issues/24#issuecomment-6067016028) (staleness) and
+> [#28](https://github.com/GoogleCloudPlatform/open-knowledge-format/issues/28#issuecomment-6067019969) (temporal provenance).
+> — Gennaro T. Maida, MS · [ORCID 0009-0000-3065-2550](https://orcid.org/0009-0000-3065-2550)
+
 ### 📖 [Read the Open Knowledge Format v0.2 specification → SPEC.md](SPEC.md)
 
 > **This repository is primarily about the [Open Knowledge Format
