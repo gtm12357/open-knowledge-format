@@ -1,0 +1,9 @@
+[
+  {"valid_at": "2026-02-20", "known_at": "2026-03-20T00:00:00Z", "expected": "return-window-a", "why": "C not yet recorded; B said March 1"},
+  {"valid_at": "2026-02-20", "known_at": "2026-04-03T00:00:00Z", "expected": "return-window-c", "why": "C corrects B: 14 days from Feb 15"},
+  {"valid_at": "2026-03-10", "known_at": "2026-03-20T00:00:00Z", "expected": "return-window-b", "why": "B in force from March 1"},
+  {"valid_at": "2026-03-10", "known_at": "2026-04-03T00:00:00Z", "expected": "return-window-c", "why": "B is corrected; C covers the same period"},
+  {"valid_at": "2026-01-05", "known_at": "2026-01-05T00:00:00Z", "expected": null, "why": "nothing recorded yet"},
+  {"valid_at": "2026-01-05", "known_at": "2026-01-11T00:00:00Z", "expected": "return-window-a", "why": "A recorded Jan 10"},
+  {"valid_at": "2025-12-31", "known_at": "2026-04-03T00:00:00Z", "expected": null, "why": "before any assertion applies"}
+]
